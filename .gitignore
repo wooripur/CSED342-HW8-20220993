@@ -9,8 +9,4 @@ hw8_*.out
 hw8_*.err
 *.tmp
 
-# Instructor-only preparation files; remove before distributing the starter.
-/data/tinystories/
-/data/.prepare-*/
-*.zip
-.DS_Store
+.vscode/

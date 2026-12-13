@@ -59,7 +59,7 @@ class CausalSelfAttention(nn.Module):
         # softmax, apply attention dropout, and aggregate the Value vectors.
         # Output: out (same shape as v). Do not use prebuilt attention.
         scores = q @ k.transpose(2, 3)
-        scores.masked_fill(mask == 0, -torch.inf)
+        scores = scores.masked_fill(mask == 0, -torch.inf)
         attn_weights = F.softmax(scores / math.sqrt(self.head_dim), dim=-1)
         attn_weights = self.attn_dropout(attn_weights)
         out = attn_weights @ v

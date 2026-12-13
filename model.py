@@ -207,8 +207,9 @@ def generate(model, idx, max_new_tokens, temperature=0.0, top_k=None, generator=
             # choose it with the helper, and append it to the full idx.
             # Output: update idx by adding one token per sequence.
             scores = model(context)
+            scores = scores[:, -1, :]
             next_token = select_next_token(scores, temperature, top_k, generator)
-            idx = torch.cat(idx, next_token)
+            idx = torch.cat((idx, next_token))
             # END_YOUR_CODE: 2e
         return idx
     finally:

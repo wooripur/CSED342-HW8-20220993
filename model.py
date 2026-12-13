@@ -94,7 +94,11 @@ class Block(nn.Module):
         # Inputs: x, self.attn, self.mlp, self.ln_1, self.ln_2.
         # Perform Add & Norm after attention, then after FeedForward.
         # Output: return updated embeddings (same shape as x).
-        raise NotImplementedError("TODO 2b: Transformer block")
+        add1 = x + self.attn(x)
+        n1 = self.ln_1(add1)
+        add2 = n1 + self.mlp(n1)
+        n2 = self.ln_2(add2)
+        return n2
         # END_YOUR_CODE: 2b
 
 

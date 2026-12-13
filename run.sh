@@ -3,7 +3,7 @@
 #SBATCH -J hw8
 #SBATCH -o hw8.%j.out
 #SBATCH -t 02:00:00
-#SBATCH --p titanrtx
+#SBATCH -p titanrtx
 #SBATCH --gres=gpu:1
 
 #SBATCH --nodes=1

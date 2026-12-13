@@ -59,7 +59,7 @@ class CausalSelfAttention(nn.Module):
         # softmax, apply attention dropout, and aggregate the Value vectors.
         # Output: out (same shape as v). Do not use prebuilt attention.
         scores = q @ k.transpose(2, 3)
-        scores.mask_filled(mask == 0, -torch.inf)
+        scores.masked_fill(mask == 0, -torch.inf)
         attn_weights = F.softmax(scores / math.sqrt(self.head_dim), dim=-1)
         attn_weights = self.attn_dropout(attn_weights)
         out = attn_weights @ v
@@ -139,10 +139,11 @@ class GPT(nn.Module):
         # Combine the embeddings, apply dropout, pass through the blocks,
         # and obtain the raw vocabulary scores using the final linear layer.
         # Output: return logits (B, T, V); do not apply softmax here.
-        embeddings = token_embeddings + position_embeddings
-        embeddings = self.drop(embeddings)
-        output = self.blocks(embeddings)
-        scores = self.lm_head(output)
+        x = token_embeddings + position_embeddings
+        x = self.drop(x)
+        for block in self.blocks:
+            x = block(x)
+        scores = self.lm_head(x)
         return scores
         # END_YOUR_CODE: 2c
 

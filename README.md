@@ -65,7 +65,7 @@ conda activate hw8
 python -m pip install -r requirements.txt
 ```
 
-For the CSE cluster, use `python -m pip install -r requirements-cluster.txt` instead. This specifies the CUDA 11.8 environment. Request a GPU through the cluster before training. 
+For the CSE cluster, use `python -m pip install -r requirements-cluster.txt` instead. This specifies the CUDA 11.8 environment. Request a GPU through the cluster before training.
 
 ### Provided model and data
 

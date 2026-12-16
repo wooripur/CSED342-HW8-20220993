@@ -37,6 +37,8 @@ class CausalSelfAttention(nn.Module):
         self.c_proj = nn.Linear(config.n_embd, config.n_embd)
         self.attn_dropout = nn.Dropout(config.dropout)
         self.resid_dropout = nn.Dropout(config.dropout)
+        self.qn = nn.RMSNorm(self.head_dim, eps=1e-5)
+        self.kn = nn.RMSNorm(self.head_dim, eps=1e-5)
         self.register_buffer(
             "causal_mask",
             torch.tril(torch.ones(config.block_size, config.block_size, dtype=torch.bool))
@@ -54,10 +56,8 @@ class CausalSelfAttention(nn.Module):
         # True means the query may attend to the key position.
         mask = self.causal_mask[:, :, :length, :length]
         # Pre-normalization
-        qn = nn.RMSNorm(self.head_dim, eps=1e-5)
-        kn = nn.RMSNorm(self.head_dim, eps=1e-5)
-        q = qn(q)
-        k = kn(k)
+        q = self.qn(q)
+        k = self.kn(k)
         # Copy your implementation of 2a from model.py or implement an alternative.
         scores = q @ k.transpose(2, 3)
         scores = scores.masked_fill(mask == 0, -torch.inf)

@@ -25,6 +25,32 @@ def get_batch(data, batch_size, block_size, device="cpu", generator=None):
     y = data[positions + 1].to(device)
     return x, y
 
+class RoPE(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        self.head_dim = config.n_embd // config.n_head
+        thetas = 1.0 / (10000 ** (torch.arange(0, self.head_dim, 2).float() / self.head_dim))
+        m = torch.arange(0, config.block_size).float()
+        mThetas = torch.outer(m, thetas)
+        self.register_buffer(
+            "cos",
+            torch.cos(mThetas),
+            persistent=False
+        )
+        self.register_buffer(
+            "sin",
+            torch.sin(mThetas),
+            persistent=False
+        )
+
+    def forward(self, x):
+        x_even = x[..., 0::2]
+        x_odd = x[..., 1::2]
+        x_rotated = torch.empty_like(x)
+        x_rotated[..., 0::2] = x_even * self.cos - x_odd * self.sin
+        x_rotated[..., 1::2] = x_odd * self.cos + x_even * self.sin
+        return x_rotated
+
 
 class CausalSelfAttention(nn.Module):
     def __init__(self, config):
@@ -39,6 +65,7 @@ class CausalSelfAttention(nn.Module):
         self.resid_dropout = nn.Dropout(config.dropout)
         self.qn = nn.RMSNorm(self.head_dim, eps=1e-5)
         self.kn = nn.RMSNorm(self.head_dim, eps=1e-5)
+        self.rope = RoPE(config)
         self.register_buffer(
             "causal_mask",
             torch.tril(torch.ones(config.block_size, config.block_size, dtype=torch.bool))
@@ -58,6 +85,9 @@ class CausalSelfAttention(nn.Module):
         # Pre-normalization
         q = self.qn(q)
         k = self.kn(k)
+        # RoPE
+        q = self.rope(q)
+        k = self.rope(k)
         # Copy your implementation of 2a from model.py or implement an alternative.
         scores = q @ k.transpose(2, 3)
         scores = scores.masked_fill(mask == 0, -torch.inf)
@@ -104,7 +134,6 @@ class GPT(nn.Module):
         super().__init__()
         self.config = config
         self.wte = nn.Embedding(config.vocab_size, config.n_embd)
-        self.wpe = nn.Embedding(config.block_size, config.n_embd)
         self.drop = nn.Dropout(config.dropout)
         self.blocks = nn.ModuleList([Block(config) for _ in range(config.n_layer)])
         # Unembedding: map each embedding to scores for the vocabulary.
@@ -128,10 +157,8 @@ class GPT(nn.Module):
         """Predict next-token logits of shape (B, T, V), where V=512."""
         positions = torch.arange(idx.shape[1], device=idx.device)
         token_embeddings = self.wte(idx)
-        position_embeddings = self.wpe(positions)
         # Copy your implementation of 2c from model.py or implement an alternative.
-        x = token_embeddings + position_embeddings
-        x = self.drop(x)
+        x = self.drop(token_embeddings)
         for block in self.blocks:
             x = block(x)
         scores = self.lm_head(x)

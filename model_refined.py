@@ -44,11 +44,13 @@ class RoPE(nn.Module):
         )
 
     def forward(self, x):
+        cos = self.cos[:x.shape[2]]
+        sin = self.sin[:x.shape[2]]
         x_even = x[..., 0::2]
         x_odd = x[..., 1::2]
         x_rotated = torch.empty_like(x)
-        x_rotated[..., 0::2] = x_even * self.cos - x_odd * self.sin
-        x_rotated[..., 1::2] = x_odd * self.cos + x_even * self.sin
+        x_rotated[..., 0::2] = x_even * cos - x_odd * sin
+        x_rotated[..., 1::2] = x_odd * cos + x_even * sin
         return x_rotated
 
 

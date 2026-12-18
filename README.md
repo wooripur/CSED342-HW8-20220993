@@ -135,7 +135,7 @@ Keep the optional model within 5M parameters and use the same dataset and evalua
 | :--- | ---: | ---: |
 | Baseline (Problem 2) | 8.19973923813982 | 4902400 |
 | RMSNorm | 7.723673123641482 | 4899712 |
-| + RoPE | 6.888768145338913 | 4866944 |
+| RoPE | 6.888768145338913 | 4866944 |
 
 Add rows as needed if you attempt this problem; otherwise, you may omit this table. Make a separate, meaningful commit for each improvement or experiment, and push your changes to GitHub as you work.
 
